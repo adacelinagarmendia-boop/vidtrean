@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>vidtream - Modo Oscuro | Tareas, Videos, Música, Chat y Emojis</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Tone.js para sintetizador de música real sin URLs externas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0B0E14;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+        
+        .brand-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Degradado oficial basado en el logo de vidtream */
+        .vidtream-gradient-text {
+            background: linear-gradient(90deg, #00B4D8 0%, #3B82F6 50%, #7B2CBF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .vidtream-gradient-bg {
+            background: linear-gradient(135deg, #00B4D8 0%, #3B82F6 50%, #7B2CBF 100%);
+        }
+
+        /* Animación de Apertura (Splash Screen) */
+        @keyframes splashLogo {
+            0% { transform: scale(0.6); opacity: 0; letter-spacing: -0.1em; filter: blur(8px); }
+            50% { transform: scale(1.05); opacity: 1; letter-spacing: 0.02em; filter: blur(0px) drop-shadow(0 0 20px rgba(0, 180, 216, 0.35)); }
+            75% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.1); opacity: 0; }
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.8); opacity: 0.7; }
+            100% { transform: scale(2.4); opacity: 0; }
+        }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes equalizerBar {
+            0%, 100% { height: 6px; }
+            50% { height: 22px; }
+        }
+
+        .animate-splash-logo {
+            animation: splashLogo 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .animate-pulse-ring {
+            animation: pulseRing 2s infinite ease-out;
+        }
+
+        .animate-content {
+            animation: slideUpFade 0.45s ease-out forwards;
+        }
+
+        .eq-bar {
+            animation: equalizerBar 0.8s ease-in-out infinite;
+        }
+
+        /* Scrollbar personalizada Modo Oscuro */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0E14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #262E3D;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3B465C;
+        }
+
+        /* Fondo de Chat en Modo Oscuro */
+        .wa-dark-bg {
+            background-color: #090C10;
+            background-image: radial-gradient(#1E2533 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="bg-[#0B0E14] text-[#F8FAFC] antialiased selection:bg-[#00B4D8] selection:text-white">
+
+    <!-- ========================================== -->
+    <!-- 1. PANTALLA DE ANIMACIÓN INICIAL (SPLASH)  -->
+    <!-- ========================================== -->
+    <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0B0E14] transition-opacity duration-700">
+        <div class="relative flex items-center justify-center">
+            <!-- Anillos de onda animados -->
+            <div class="absolute w-32 h-32 rounded-full border-4 border-[#00B4D8]/40 animate-pulse-ring"></div>
+            <div class="absolute w-32 h-32 rounded-full border-4 border-[#7B2CBF]/40 animate-pulse-ring" style="animation-delay: 0.6s;"></div>
+            
+            <!-- Logotipo Vectorial con Degradado Cian a Violeta e Ícono Play en la 'd' -->
+            <div class="animate-splash-logo flex items-center select-none">
+                <svg width="290" height="80" viewBox="0 0 320 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="vidtreamGrad" x1="0" y1="45" x2="320" y2="45" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#00B4D8"/>
+                            <stop offset="50%" stop-color="#3B82F6"/>
+                            <stop offset="100%" stop-color="#7B2CBF"/>
+                        </linearGradient>
+                    </defs>
+                    <text x="15" y="64" fill="url(#vidtreamGrad)" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="56" letter-spacing="-1.5">vidtream</text>
+                    <!-- Triángulo de Play dentro de la 'd' -->
+                    <polygon points="88,43 88,55 98,49" fill="#0B0E14"/>
+                </svg>
+            </div>
+        </div>
+        <p class="mt-4 text-xs font-semibold text-[#94A3B8] tracking-widest uppercase animate-pulse">Iniciando modo oscuro...</p>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- CONTENEDOR PRINCIPAL DE LA APLICACIÓN      -->
+    <!-- ========================================== -->
+    <div id="app-container" class="hidden min-h-screen flex flex-col md:flex-row bg-[#0B0E14]">
+        
+        <!-- BARRA DE NAVEGACIÓN LATERAL (Desktop) / INFERIOR (Móvil) -->
+        <nav class="bg-[#151A23] border-t md:border-t-0 md:border-r border-[#262E3D] fixed bottom-0 w-full md:static md:w-64 md:min-h-screen z-40 flex md:flex-col justify-between shadow-2xl md:shadow-none">
+            <!-- Logo Header (Solo Desktop) -->
+            <div class="hidden md:flex items-center gap-2.5 p-6 border-b border-[#262E3D]">
+                <div class="w-9 h-9 rounded-xl vidtream-gradient-bg flex items-center justify-center text-white shadow-lg shadow-[#00B4D8]/20">
+                    <i class="ph-fill ph-play text-lg"></i>
+                </div>
+                <span class="text-2xl font-extrabold brand-font vidtream-gradient-text tracking-tight">vidtream</span>
+            </div>
+
+            <!-- Botones de Navegación -->
+            <div class="flex md:flex-col w-full justify-around md:justify-start p-2 md:p-4 gap-1 md:gap-2">
+                <button onclick="switchTab('tareas')" id="nav-tareas" class="nav-btn flex flex-col md:flex-row items-center gap-1 md:gap-3 p-2 md:px-4 md:py-3 rounded-xl text-[#00B4D8] bg-[#00B4D8]/10 border border-[#00B4D8]/20 font-semibold transition-all">
+                    <i class="ph-fill ph-student text-2xl md:text-xl"></i>
+                    <span class="text-[11px] md:text-sm">Tareas IA</span>
+                </button>
+
+                <button onclick="switchTab('videos')" id="nav-videos" class="nav-btn flex flex-col md:flex-row items-center gap-1 md:gap-3 p-2 md:px-4 md:py-3 rounded-xl text-[#94A3B8] hover:bg-[#1E2532] hover:text-[#F8FAFC] border border-transparent font-medium transition-all">
+                    <i class="ph-fill ph-youtube-logo text-2xl md:text-xl"></i>
+                    <span class="text-[11px] md:text-sm">5 Videos</span>
+                </button>
+
+                <button onclick="switchTab('musica')" id="nav-musica" class="nav-btn flex flex-col md:flex-row items-center gap-1 md:gap-3 p-2 md:px-4 md:py-3 rounded-xl text-[#94A3B8] hover:bg-[#1E2532] hover:text-[#F8FAFC] border border-transparent font-medium transition-all">
+                    <i class="ph-fill ph-music-notes text-2xl md:text-xl"></i>
+                    <span class="text-[11px] md:text-sm">Mi Música</span>
+                </button>
+
+                <button onclick="switchTab('chat')" id="nav-chat" class="nav-btn flex flex-col md:flex-row items-center gap-1 md:gap-3 p-2 md:px-4 md:py-3 rounded-xl text-[#94A3B8] hover:bg-[#1E2532] hover:text-[#F8FAFC] border border-transparent font-medium transition-all relative">
+                    <i class="ph-fill ph-chat-circle-dots text-2xl md:text-xl"></i>
+                    <span class="text-[11px] md:text-sm">Mensajes</span>
+                    <span id="chat-badge" class="hidden md:inline-block ml-auto vidtream-gradient-bg text-white text-[10px] font-bold px-2 py-0.5 rounded-full">2</span>
+                </button>
+
+                <button onclick="switchTab('emojis')" id="nav-emojis" class="nav-btn flex flex-col md:flex-row items-center gap-1 md:gap-3 p-2 md:px-4 md:py-3 rounded-xl text-[#94A3B8] hover:bg-[#1E2532] hover:text-[#F8FAFC] border border-transparent font-medium transition-all">
+                    <i class="ph-fill ph-smiley-sticker text-2xl md:text-xl"></i>
+                    <span class="text-[11px] md:text-sm">Crear Emojis</span>
+                </button>
+            </div>
+
+            <!-- Mini Reproductor Activo en Sidebar (Desktop) -->
+            <div class="hidden md:block p-4 m-4 rounded-2xl bg-[#0B0E14] border border-[#262E3D] shadow-lg">
+                <div class="flex items-center gap-3">
+                    <div id="sidebar-disc" class="w-10 h-10 rounded-full vidtream-gradient-bg flex items-center justify-center shrink-0 shadow-md">
+                        <i class="ph-fill ph-music-note text-white"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <p id="sidebar-song-title" class="text-xs font-bold text-[#F8FAFC] truncate">Sin reproducción</p>
+                        <p id="sidebar-song-artist" class="text-[10px] text-[#94A3B8] truncate">Selecciona una canción</p>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+        <main class="flex-1 pb-24 md:pb-6 overflow-y-auto">
+            <!-- Header Superior Móvil -->
+            <header class="md:hidden bg-[#151A23]/95 backdrop-blur px-4 py-3 border-b border-[#262E3D] flex items-center justify-between sticky top-0 z-30">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg vidtream-gradient-bg flex items-center justify-center text-white">
+                        <i class="ph-fill ph-play text-sm"></i>
+                    </div>
+                    <span class="text-xl font-extrabold brand-font vidtream-gradient-text">vidtream</span>
+                </div>
+                <span id="mobile-section-title" class="text-xs font-semibold px-3 py-1 rounded-full bg-[#0B0E14] border border-[#262E3D] text-[#00B4D8]">Tareas IA</span>
+            </header>
+
+            <!-- ========================================== -->
+            <!-- SECCIÓN 1: INVESTIGADOR DE TAREAS          -->
+            <!-- ========================================== -->
+            <section id="tab-tareas" class="tab-section p-4 md:p-8 max-w-5xl mx-auto animate-content">
+                <div class="mb-6">
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-[#F8FAFC]">Investigador de Tareas <span class="vidtream-gradient-text">IA</span></h1>
+                    <p class="text-[#94A3B8] text-sm md:text-base mt-1">Busca información actualizada, resúmenes, historia, ciencias o matemáticas para tus estudios.</p>
+                </div>
+
+                <!-- Buscador de Tareas -->
+                <div class="bg-[#151A23] p-4 md:p-6 rounded-2xl shadow-xl border border-[#262E3D] mb-6">
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <i class="ph ph-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-[#94A3B8] text-xl"></i>
+                            <input type="text" id="homework-input" placeholder="Ej: ¿Qué es la fotosíntesis? o Resume la historia de Simón Bolívar..." 
+                                class="w-full pl-12 pr-4 py-3.5 bg-[#0B0E14] border border-[#262E3D] text-[#F8FAFC] placeholder-[#64748B] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00B4D8] text-sm md:text-base"
+                                onkeypress="if(event.key === 'Enter') searchHomework()">
+                        </div>
+                        <button onclick="searchHomework()" id="btn-search-homework" class="vidtream-gradient-bg hover:opacity-90 text-white font-semibold px-6 py-3.5 rounded-xl shadow-lg shadow-[#00B4D8]/20 flex items-center justify-center gap-2 transition-all shrink-0">
+                            <i class="ph-bold ph-sparkle"></i>
+                            <span>Investigar</span>
+                        </button>
+                    </div>
+
+                    <!-- Sugerencias rápidas -->
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        <span class="text-xs text-[#64748B] py-1">Temas rápidos:</span>
+                        <button onclick="quickHomework('Explica el sistema solar y sus planetas')" class="text-xs bg-[#0B0E14] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#94A3B8] border border-[#262E3D] px-3 py-1 rounded-full transition">🪐 Sistema Solar</button>
+                        <button onclick="quickHomework('¿Cómo funciona la célula animal y vegetal?')" class="text-xs bg-[#0B0E14] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#94A3B8] border border-[#262E3D] px-3 py-1 rounded-full transition">🧬 La Célula</button>
+                        <button onclick="quickHomework('Leyes de Newton explicadas fácil')" class="text-xs bg-[#0B0E14] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#94A3B8] border border-[#262E3D] px-3 py-1 rounded-full transition">🍎 Leyes de Newton</button>
+                        <button onclick="quickHomework('Resumen de la Independencia de Venezuela')" class="text-xs bg-[#0B0E14] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#94A3B8] border border-[#262E3D] px-3 py-1 rounded-full transition">📜 Historia</button>
+                    </div>
+                </div>
+
+                <!-- Cargando Investigación -->
+                <div id="homework-loading" class="hidden bg-[#151A23] p-8 rounded-2xl border border-[#262E3D] text-center">
+                    <div class="w-12 h-12 rounded-full vidtream-gradient-bg mx-auto animate-spin flex items-center justify-center mb-3">
+                        <div class="w-8 h-8 bg-[#151A23] rounded-full"></div>
+                    </div>
+                    <p class="font-semibold text-[#F8FAFC]">Investigando en fuentes académicas y web...</p>
+                    <p class="text-xs text-[#94A3B8] mt-1">Preparando un resumen claro para tu tarea</p>
+                </div>
+
+                <!-- Resultados de Investigación -->
+                <div id="homework-result-card" class="hidden bg-[#151A23] p-6 md:p-8 rounded-2xl shadow-xl border border-[#262E3D]">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#262E3D] pb-4 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-lg bg-[#00B4D8]/15 text-[#00B4D8] border border-[#00B4D8]/30 flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-book-open-text text-lg"></i>
+                            </span>
+                            <h2 id="homework-result-title" class="font-bold text-lg text-[#F8FAFC]">Resultado de la Investigación</h2>
+                        </div>
+                        <button onclick="copyHomework()" class="text-xs flex items-center gap-1.5 bg-[#0B0E14] hover:bg-[#1E2532] border border-[#262E3D] text-[#F8FAFC] px-3.5 py-2 rounded-lg font-medium transition">
+                            <i class="ph ph-copy text-[#00B4D8]"></i>
+                            <span>Copiar Tarea</span>
+                        </button>
+                    </div>
+                    <div id="homework-result-body" class="max-w-none text-sm md:text-base leading-relaxed text-[#CBD5E1] space-y-3"></div>
+                    
+                    <!-- Fuentes citadas -->
+                    <div id="homework-sources" class="mt-6 pt-4 border-t border-[#262E3D] hidden">
+                        <p class="text-xs font-bold text-[#94A3B8] uppercase mb-2">Fuentes consultadas:</p>
+                        <div id="homework-sources-list" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- SECCIÓN 2: 5 REPRODUCTORES DE VIDEO        -->
+            <!-- ========================================== -->
+            <section id="tab-videos" class="tab-section hidden p-4 md:p-8 max-w-6xl mx-auto animate-content">
+                <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-extrabold text-[#F8FAFC]">Sala de <span class="vidtream-gradient-text">5 Videos</span></h1>
+                        <p class="text-[#94A3B8] text-sm mt-1">Pega tus propios enlaces de YouTube en cualquiera de las 5 salas limpias.</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold bg-[#7B2CBF]/20 text-[#C084FC] border border-[#7B2CBF]/40 px-3 py-1.5 rounded-full self-start">
+                        <i class="ph-fill ph-video-camera"></i> 5 Salas Limpias
+                    </span>
+                </div>
+
+                <!-- Reproductor Principal Destacado (Video 1) -->
+                <div class="bg-[#151A23] rounded-2xl overflow-hidden shadow-2xl mb-6 border border-[#262E3D]">
+                    <div class="aspect-video w-full bg-[#07090D] relative flex items-center justify-center">
+                        <div id="placeholder-video-1" class="text-center p-6">
+                            <div class="w-16 h-16 rounded-2xl vidtream-gradient-bg mx-auto flex items-center justify-center text-white mb-3 shadow-lg shadow-[#00B4D8]/25">
+                                <i class="ph-fill ph-play text-3xl"></i>
+                            </div>
+                            <p class="text-[#F8FAFC] font-bold text-base">Sala Principal #1 lista</p>
+                            <p class="text-[#94A3B8] text-xs mt-1">Pega un enlace de YouTube abajo para reproducirlo aquí</p>
+                        </div>
+                        <iframe id="main-video-frame" class="w-full h-full hidden" 
+                            src="" 
+                            title="Reproductor Principal vidtream" frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="p-4 md:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-[#00B4D8]">Video #1 • Pantalla Principal</span>
+                            <h3 id="main-video-title" class="text-base md:text-lg font-bold text-[#F8FAFC] mt-0.5">Esperando tu enlace de YouTube...</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="custom-yt-url" placeholder="Pega enlace de YouTube aquí..." class="bg-[#0B0E14] border border-[#262E3D] text-xs text-[#F8FAFC] placeholder-[#64748B] px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#00B4D8] w-48 sm:w-60">
+                            <button onclick="loadCustomVideo()" class="vidtream-gradient-bg text-white text-xs font-bold px-5 py-2.5 rounded-xl hover:opacity-90 transition shadow-md">Ver</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid de los otros 4 Videos (Completando los 5 videos limpios) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Video 2 -->
+                    <div class="bg-[#151A23] rounded-2xl overflow-hidden shadow-lg border border-[#262E3D] flex flex-col">
+                        <div class="aspect-video w-full bg-[#07090D] flex items-center justify-center relative">
+                            <div id="placeholder-video-2" class="text-center p-4">
+                                <i class="ph-fill ph-youtube-logo text-4xl text-[#262E3D] mb-1"></i>
+                                <p class="text-xs text-[#94A3B8]">Sala #2 disponible</p>
+                            </div>
+                            <iframe id="frame-video-2" class="w-full h-full hidden" src="" title="Video 2" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        <div class="p-4 flex items-center gap-2">
+                            <input type="text" id="input-video-2" placeholder="Enlace YouTube Sala #2..." class="flex-1 bg-[#0B0E14] border border-[#262E3D] text-[#F8FAFC] placeholder-[#64748B] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#00B4D8]">
+                            <button onclick="loadSlotVideo(2)" class="vidtream-gradient-bg hover:opacity-90 text-white text-xs px-4 py-2.5 rounded-xl font-semibold transition">Cargar</button>
+                        </div>
+                    </div>
+
+                    <!-- Video 3 -->
+                    <div class="bg-[#151A23] rounded-2xl overflow-hidden shadow-lg border border-[#262E3D] flex flex-col">
+                        <div class="aspect-video w-full bg-[#07090D] flex items-center justify-center relative">
+                            <div id="placeholder-video-3" class="text-center p-4">
+                                <i class="ph-fill ph-youtube-logo text-4xl text-[#262E3D] mb-1"></i>
+                                <p class="text-xs text-[#94A3B8]">Sala #3 disponible</p>
+                            </div>
+                            <iframe id="frame-video-3" class="w-full h-full hidden" src="" title="Video 3" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        <div class="p-4 flex items-center gap-2">
+                            <input type="text" id="input-video-3" placeholder="Enlace YouTube Sala #3..." class="flex-1 bg-[#0B0E14] border border-[#262E3D] text-[#F8FAFC] placeholder-[#64748B] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#00B4D8]">
+                            <button onclick="loadSlotVideo(3)" class="vidtream-gradient-bg hover:opacity-90 text-white text-xs px-4 py-2.5 rounded-xl font-semibold transition">Cargar</button>
+                        </div>
+                    </div>
+
+                    <!-- Video 4 -->
+                    <div class="bg-[#151A23] rounded-2xl overflow-hidden shadow-lg border border-[#262E3D] flex flex-col">
+                        <div class="aspect-video w-full bg-[#07090D] flex items-center justify-center relative">
+                            <div id="placeholder-video-4" class="text-center p-4">
+                                <i class="ph-fill ph-youtube-logo text-4xl text-[#262E3D] mb-1"></i>
+                                <p class="text-xs text-[#94A3B8]">Sala #4 disponible</p>
+                            </div>
+                            <iframe id="frame-video-4" class="w-full h-full hidden" src="" title="Video 4" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        <div class="p-4 flex items-center gap-2">
+                            <input type="text" id="input-video-4" placeholder="Enlace YouTube Sala #4..." class="flex-1 bg-[#0B0E14] border border-[#262E3D] text-[#F8FAFC] placeholder-[#64748B] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#00B4D8]">
+                            <button onclick="loadSlotVideo(4)" class="vidtream-gradient-bg hover:opacity-90 text-white text-xs px-4 py-2.5 rounded-xl font-semibold transition">Cargar</button>
+                        </div>
+                    </div>
+
+                    <!-- Video 5 -->
+                    <div class="bg-[#151A23] rounded-2xl overflow-hidden shadow-lg border border-[#262E3D] flex flex-col">
+                        <div class="aspect-video w-full bg-[#07090D] flex items-center justify-center relative">
+                            <div id="placeholder-video-5" class="text-center p-4">
+                                <i class="ph-fill ph-youtube-logo text-4xl text-[#262E3D] mb-1"></i>
+                                <p class="text-xs text-[#94A3B8]">Sala #5 disponible</p>
+                            </div>
+                            <iframe id="frame-video-5" class="w-full h-full hidden" src="" title="Video 5" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        <div class="p-4 flex items-center gap-2">
+                            <input type="text" id="input-video-5" placeholder="Enlace YouTube Sala #5..." class="flex-1 bg-[#0B0E14] border border-[#262E3D] text-[#F8FAFC] placeholder-[#64748B] text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#00B4D8]">
+                            <button onclick="loadSlotVideo(5)" class="vidtream-gradient-bg hover:opacity-90 text-white text-xs px-4 py-2.5 rounded-xl font-semibold transition">Cargar</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- SECCIÓN 3: GUARDAR Y ESCUCHAR MÚSICA       -->
+            <!-- ========================================== -->
+            <section id="tab-musica" class="tab-section hidden p-4 md:p-8 max-w-5xl mx-auto animate-content">
+                <div class="mb-6">
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-[#F8FAFC]">Tu Biblioteca de <span class="vidtream-gradient-text">Música</span></h1>
+                    <p class="text-[#94A3B8] text-sm mt-1">Guarda tus canciones favoritas, sube archivos de audio o reproduce pistas sintetizadas.</p>
+                </div>
+
+                <!-- Formulario para guardar música -->
+                <div class="bg-[#151A23] p-5 rounded-2xl shadow-xl border border-[#262E3D] mb-6">
+                    <h3 class="font-bold text-sm text-[#F8FAFC] mb-3 flex items-center gap-2">
+                        <i class="ph-fill ph-plus-circle text-[#00B4D8] text-lg"></i> Guardar Nueva Canción en tu Lista
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" id="music-title-input" placeholder="Nombre de la canción..." class="px-4 py-2.5 bg-[#0B0E14] border border-[#262E3D] text-[#F8FAFC] placeholder-[#64748B] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00B4D8]">
+                        <input type="text" id="music-artist-input" placeholder="Artista o Género..." class="px-4 py-2.5 bg-[#0B0E14] border border-[#262E3D] text-[#F8FAFC] placeholder-[#64748B] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00B4D8]">
+                        <div class="flex gap-2">
+                            <label class="flex-1 cursor-pointer bg-[#0B0E14] hover:bg-[#1E2532] border border-[#262E3D] text-[#F8FAFC] text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 px-3 py-2.5 transition">
+                                <i class="ph-bold ph-upload-simple text-[#00B4D8]"></i>
+                                <span id="file-label-text">Subir MP3</span>
+                                <input type="file" id="music-file-input" accept="audio/*" class="hidden" onchange="handleAudioFileSelect(this)">
+                            </label>
+                            <button onclick="saveNewSong()" class="vidtream-gradient-bg text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow hover:opacity-90 transition">
+                                Guardar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reproductor Activo con Visualizador -->
+                <div class="bg-[#151A23] border border-[#262E3D] p-6 rounded-2xl shadow-2xl mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 relative overflow-hidden">
+                    <div class="flex items-center gap-4 w-full sm:w-auto z-10">
+                        <div id="player-disc" class="w-16 h-16 rounded-2xl vidtream-gradient-bg flex items-center justify-center shadow-lg shadow-[#7B2CBF]/30 shrink-0">
+                            <i class="ph-fill ph-disc text-3xl text-white"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <span class="text-[10px] uppercase tracking-wider text-[#00B4D8] font-bold">Reproduciendo en vidtream</span>
+                            <h2 id="active-song-title" class="text-lg font-bold text-[#F8FAFC] truncate">Melodía Espacial (Demo)</h2>
+                            <p id="active-song-artist" class="text-xs text-[#94A3B8]">vidtream Studio</p>
+                        </div>
+                    </div>
+
+                    <!-- Visualizador de Barras -->
+                    <div id="audio-visualizer" class="hidden sm:flex items-end gap-1 h-7 px-4">
+                        <span class="w-1 bg-[#00B4D8] rounded-full h-2" style="animation-delay: 0.1s"></span>
+                        <span class="w-1 bg-[#3B82F6] rounded-full h-2" style="animation-delay: 0.3s"></span>
+                        <span class="w-1 bg-[#7B2CBF] rounded-full h-2" style="animation-delay: 0.2s"></span>
+                        <span class="w-1 bg-[#00B4D8] rounded-full h-2" style="animation-delay: 0.4s"></span>
+                        <span class="w-1 bg-[#7B2CBF] rounded-full h-2" style="animation-delay: 0.15s"></span>
+                    </div>
+
+                    <div class="flex items-center gap-4 z-10">
+                        <button onclick="prevSong()" class="p-3 rounded-full bg-[#0B0E14] border border-[#262E3D] hover:bg-[#1E2532] text-[#F8FAFC] transition">
+                            <i class="ph-fill ph-skip-back text-xl"></i>
+                        </button>
+                        <button onclick="togglePlayMusic()" id="btn-play-pause" class="w-14 h-14 rounded-full vidtream-gradient-bg flex items-center justify-center shadow-lg shadow-[#00B4D8]/30 hover:scale-105 transition">
+                            <i id="play-pause-icon" class="ph-fill ph-play text-2xl text-white"></i>
+                        </button>
+                        <button onclick="nextSong()" class="p-3 rounded-full bg-[#0B0E14] border border-[#262E3D] hover:bg-[#1E2532] text-[#F8FAFC] transition">
+                            <i class="ph-fill ph-skip-forward text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                <audio id="html-audio-player" class="hidden" onended="nextSong()"></audio>
+
+                <!-- Lista de Canciones Guardadas -->
+                <div class="bg-[#151A23] rounded-2xl shadow-xl border border-[#262E3D] overflow-hidden">
+                    <div class="px-6 py-4 border-b border-[#262E3D] flex justify-between items-center">
+                        <h3 class="font-bold text-[#F8FAFC]">Mis Canciones Guardadas</h3>
+                        <span id="song-count" class="text-xs font-semibold text-[#94A3B8]">3 canciones</span>
+                    </div>
+                    <div id="playlist-container" class="divide-y divide-[#262E3D]">
+                        <!-- Renderizado por JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- SECCIÓN 4: MENSAJERÍA ESTILO WHATSAPP OSCURO -->
+            <!-- ========================================== -->
+            <section id="tab-chat" class="tab-section hidden p-0 md:p-6 max-w-6xl mx-auto h-[calc(100vh-65px)] md:h-[calc(100vh-40px)] animate-content">
+                <div class="bg-[#151A23] md:rounded-2xl shadow-2xl border border-[#262E3D] h-full flex overflow-hidden">
+                    
+                    <!-- Lista de Contactos -->
+                    <div id="chat-sidebar" class="w-full md:w-80 border-r border-[#262E3D] flex flex-col bg-[#151A23]">
+                        <div class="p-4 vidtream-gradient-bg text-white flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <i class="ph-fill ph-chat-circle-dots text-2xl"></i>
+                                <span class="font-bold text-lg">vidtream Chat</span>
+                            </div>
+                            <button onclick="openNewChatModal()" class="px-2.5 py-1.5 bg-black/25 hover:bg-black/40 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
+                                <i class="ph-bold ph-plus"></i> Nuevo
+                            </button>
+                        </div>
+                        
+                        <div class="p-2.5 border-b border-[#262E3D]">
+                            <input type="text" placeholder="Buscar chat..." class="w-full px-3.5 py-2 bg-[#0B0E14] border border-[#262E3D] text-[#F8FAFC] placeholder-[#64748B] rounded-xl text-xs focus:outline-none focus:border-[#00B4D8]">
+                        </div>
+
+                        <div id="contacts-list" class="flex-1 overflow-y-auto divide-y divide-[#262E3D]">
+                            <!-- Contactos generados por JS -->
+                        </div>
+                    </div>
+
+                    <!-- Ventana de Conversación (Sin botones de videollamada) -->
+                    <div id="chat-window" class="hidden md:flex flex-1 flex-col wa-dark-bg">
+                        <!-- Cabecera del Chat -->
+                        <div class="bg-[#151A23] px-4 py-3 border-b border-[#262E3D] flex items-center justify-between shadow-md">
+                            <div class="flex items-center gap-3">
+                                <button onclick="backToContacts()" class="md:hidden text-[#94A3B8] hover:text-white p-1">
+                                    <i class="ph-bold ph-arrow-left text-xl"></i>
+                                </button>
+                                <div id="active-chat-avatar" class="w-10 h-10 rounded-full bg-[#0B0E14] border border-[#262E3D] flex items-center justify-center font-bold text-lg">
+                                    🤖
+                                </div>
+                                <div>
+                                    <h3 id="active-chat-name" class="font-bold text-sm text-[#F8FAFC]">Tutor de Estudios IA</h3>
+                                    <p id="active-chat-status" class="text-[11px] text-[#00B4D8] font-medium">En línea</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mensajes -->
+                        <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3">
+                            <!-- Mensajes renderizados por JS -->
+                        </div>
+
+                        <!-- Barra de Emojis Rápidos -->
+                        <div id="chat-emoji-bar" class="bg-[#151A23]/95 backdrop-blur px-3 py-2 border-t border-[#262E3D] flex items-center gap-2 overflow-x-auto">
+                            <span class="text-[10px] font-bold text-[#94A3B8] uppercase shrink-0">Tus Emojis:</span>
+                            <div id="quick-emojis-container" class="flex items-center gap-1.5"></div>
+                        </div>
+
+                        <!-- Input de Mensaje -->
+                        <div class="bg-[#151A23] p-3 border-t border-[#262E3D] flex items-center gap-2">
+                            <button onclick="switchTab('emojis')" title="Crear nuevo emoji" class="p-2.5 text-[#94A3B8] hover:text-[#00B4D8] hover:bg-[#0B0E14] rounded-full transition">
+                                <i class="ph-fill ph-smiley-sticker text-2xl"></i>
+                            </button>
+                            <input type="text" id="chat-message-input" placeholder="Escribe un mensaje aquí..." 
+                                class="flex-1 bg-[#0B0E14] border border-[#262E3D] text-[#F8FAFC] placeholder-[#64748B] px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#00B4D8]"
+                                onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                            <button onclick="sendChatMessage()" class="w-11 h-11 rounded-full vidtream-gradient-bg hover:opacity-90 text-white flex items-center justify-center shadow-lg transition shrink-0">
+                                <i class="ph-fill ph-paper-plane-right text-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- SECCIÓN 5: CREADOR DE EMOJIS PERSONALIZADOS -->
+            <!-- ========================================== -->
+            <section id="tab-emojis" class="tab-section hidden p-4 md:p-8 max-w-5xl mx-auto animate-content">
+                <div class="mb-6">
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-[#F8FAFC]">Estudio para Crear <span class="vidtream-gradient-text">Emojis</span></h1>
+                    <p class="text-[#94A3B8] text-sm mt-1">Diseña tus propios emojis combinando colores, ojos, bocas y accesorios, y úsalos en tu chat.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Lienzo de Vista Previa del Emoji -->
+                    <div class="bg-[#151A23] p-6 rounded-2xl shadow-xl border border-[#262E3D] flex flex-col items-center justify-center">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-4">Vista Previa en Vivo</span>
+                        
+                        <div id="emoji-preview-box" class="w-48 h-48 rounded-3xl bg-[#0B0E14] border-2 border-dashed border-[#262E3D] flex items-center justify-center shadow-inner mb-6">
+                            <!-- SVG Dinámico del Emoji -->
+                            <svg id="custom-emoji-svg" width="140" height="140" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Base cara -->
+                                <circle id="emoji-face" cx="70" cy="70" r="56" fill="#FACC15" stroke="#EAB308" stroke-width="4"/>
+                                <!-- Ojos -->
+                                <g id="emoji-eyes">
+                                    <circle cx="50" cy="58" r="7" fill="#1E293B"/>
+                                    <circle cx="90" cy="58" r="7" fill="#1E293B"/>
+                                </g>
+                                <!-- Boca -->
+                                <g id="emoji-mouth">
+                                    <path d="M 48 84 Q 70 105 92 84" stroke="#1E293B" stroke-width="6" stroke-linecap="round" fill="none"/>
+                                </g>
+                                <!-- Accesorio -->
+                                <g id="emoji-accessory"></g>
+                            </svg>
+                        </div>
+
+                        <div class="flex gap-3 w-full">
+                            <button onclick="saveCustomEmoji()" class="flex-1 vidtream-gradient-bg text-white font-bold py-3 px-4 rounded-xl shadow-lg hover:opacity-90 transition flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-floppy-disk"></i>
+                                <span>Guardar para Chat</span>
+                            </button>
+                            <button onclick="randomizeEmoji()" class="bg-[#0B0E14] hover:bg-[#1E2532] border border-[#262E3D] text-[#F8FAFC] font-bold py-3 px-4 rounded-xl transition" title="Aleatorio">
+                                <i class="ph-bold ph-shuffle text-lg text-[#00B4D8]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Controles de Personalización -->
+                    <div class="bg-[#151A23] p-6 rounded-2xl shadow-xl border border-[#262E3D] space-y-5">
+                        <!-- Color de Cara -->
+                        <div>
+                            <label class="block text-xs font-bold text-[#94A3B8] uppercase mb-2">1. Color del Emoji</label>
+                            <div class="flex flex-wrap gap-2.5">
+                                <button onclick="setEmojiColor('#FACC15', '#EAB308')" class="w-9 h-9 rounded-full bg-yellow-400 border-2 border-[#151A23] shadow ring-2 ring-[#262E3D] hover:scale-110 transition"></button>
+                                <button onclick="setEmojiColor('#38BDF8', '#0284C7')" class="w-9 h-9 rounded-full bg-sky-400 border-2 border-[#151A23] shadow ring-2 ring-[#262E3D] hover:scale-110 transition"></button>
+                                <button onclick="setEmojiColor('#F472B6', '#DB2777')" class="w-9 h-9 rounded-full bg-pink-400 border-2 border-[#151A23] shadow ring-2 ring-[#262E3D] hover:scale-110 transition"></button>
+                                <button onclick="setEmojiColor('#4ADE80', '#16A34A')" class="w-9 h-9 rounded-full bg-green-400 border-2 border-[#151A23] shadow ring-2 ring-[#262E3D] hover:scale-110 transition"></button>
+                                <button onclick="setEmojiColor('#A78BFA', '#7C3AED')" class="w-9 h-9 rounded-full bg-purple-400 border-2 border-[#151A23] shadow ring-2 ring-[#262E3D] hover:scale-110 transition"></button>
+                                <button onclick="setEmojiColor('#FB923C', '#EA580C')" class="w-9 h-9 rounded-full bg-orange-400 border-2 border-[#151A23] shadow ring-2 ring-[#262E3D] hover:scale-110 transition"></button>
+                            </div>
+                        </div>
+
+                        <!-- Tipo de Ojos -->
+                        <div>
+                            <label class="block text-xs font-bold text-[#94A3B8] uppercase mb-2">2. Expresión de Ojos</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setEmojiEyes('normal')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">👀 Normales</button>
+                                <button onclick="setEmojiEyes('happy')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">😄 Alegres</button>
+                                <button onclick="setEmojiEyes('hearts')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">😍 Corazones</button>
+                                <button onclick="setEmojiEyes('cool')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">😎 Gafas</button>
+                                <button onclick="setEmojiEyes('wink')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">😉 Guiño</button>
+                                <button onclick="setEmojiEyes('stars')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">🤩 Estrellas</button>
+                            </div>
+                        </div>
+
+                        <!-- Tipo de Boca -->
+                        <div>
+                            <label class="block text-xs font-bold text-[#94A3B8] uppercase mb-2">3. Boca</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setEmojiMouth('smile')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">🙂 Sonrisa</button>
+                                <button onclick="setEmojiMouth('laugh')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">😁 Risa</button>
+                                <button onclick="setEmojiMouth('wow')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">😮 Sorpresa</button>
+                                <button onclick="setEmojiMouth('tongue')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">😛 Lengua</button>
+                                <button onclick="setEmojiMouth('cat')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">😺 Gatito</button>
+                                <button onclick="setEmojiMouth('serious')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">😐 Serio</button>
+                            </div>
+                        </div>
+
+                        <!-- Accesorios -->
+                        <div>
+                            <label class="block text-xs font-bold text-[#94A3B8] uppercase mb-2">4. Accesorio Especial</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setEmojiAccessory('none')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">🚫 Ninguno</button>
+                                <button onclick="setEmojiAccessory('crown')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">👑 Corona</button>
+                                <button onclick="setEmojiAccessory('halo')" class="py-2 px-3 bg-[#0B0E14] border border-[#262E3D] hover:border-[#00B4D8] hover:text-[#00B4D8] text-[#F8FAFC] rounded-xl text-xs font-semibold transition">😇 Aureola</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Galería de Emojis Creados -->
+                <div class="mt-6 bg-[#151A23] p-6 rounded-2xl shadow-xl border border-[#262E3D]">
+                    <h3 class="font-bold text-[#F8FAFC] mb-3">Tus Emojis Creados (Haz clic para enviar al chat)</h3>
+                    <div id="saved-emojis-gallery" class="flex flex-wrap gap-4">
+                        <!-- Renderizado por JS -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- NOTIFICACIÓN FLOTANTE (TOAST) -->
+    <div id="toast-box" class="fixed top-5 right-5 z-50 transform translate-x-full opacity-0 transition-all duration-300 bg-[#151A23] border border-[#262E3D] text-[#F8FAFC] px-4 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2">
+        <i class="ph-fill ph-check-circle text-[#00B4D8] text-lg"></i>
+        <span id="toast-message">Acción completada</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LÓGICA DE LA APLICACIÓN (JAVASCRIPT)       -->
+    <!-- ========================================== -->
+    <script>
+        const apiKey = ""; // La clave se inyecta automáticamente en el entorno
+
+        // ------------------------------------------
+        // 1. ANIMACIÓN DE APERTURA (SPLASH SCREEN)
+        // ------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                const app = document.getElementById('app-container');
+                splash.style.opacity = '0';
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                    app.classList.remove('hidden');
+                    initApp();
+                }, 700);
+            }, 2400);
+        });
+
+        function initApp() {
+            renderPlaylist();
+            renderContacts();
+            selectContact(0);
+            renderSavedEmojis();
+        }
+
+        // Sistema de Notificaciones sin alert()
+        function showToast(msg) {
+            const toast = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 3000);
+        }
+
+        // Cambio de Pestañas en Modo Oscuro
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-[#00B4D8]', 'bg-[#00B4D8]/10', 'border-[#00B4D8]/20', 'font-semibold');
+                btn.classList.add('text-[#94A3B8]', 'border-transparent', 'font-medium');
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.classList.remove('text-[#94A3B8]', 'border-transparent', 'font-medium');
+            activeBtn.classList.add('text-[#00B4D8]', 'bg-[#00B4D8]/10', 'border-[#00B4D8]/20', 'font-semibold');
+
+            const titles = {
+                'tareas': 'Tareas IA',
+                'videos': '5 Videos',
+                'musica': 'Mi Música',
+                'chat': 'Mensajes',
+                'emojis': 'Crear Emojis'
+            };
+            document.getElementById('mobile-section-title').textContent = titles[tabId];
+        }
+
+        // ------------------------------------------
+        // 2. INVESTIGADOR DE TAREAS CON GEMINI API
+        // ------------------------------------------
+        function quickHomework(query) {
+            document.getElementById('homework-input').value = query;
+            searchHomework();
+        }
+
+        async function searchHomework() {
+            const input = document.getElementById('homework-input').value.trim();
+            if (!input) {
+                showToast('Escribe un tema o pregunta para investigar');
+                return;
+            }
+
+            const loading = document.getElementById('homework-loading');
+            const resultCard = document.getElementById('homework-result-card');
+            const resultBody = document.getElementById('homework-result-body');
+            const resultTitle = document.getElementById('homework-result-title');
+            const sourcesBox = document.getElementById('homework-sources');
+            const sourcesList = document.getElementById('homework-sources-list');
+
+            loading.classList.remove('hidden');
+            resultCard.classList.add('hidden');
+
+            const systemPrompt = "Eres un tutor escolar experto y amigable en la app vidtream. Responde en español de forma clara, estructurada con viñetas o párrafos cortos fáciles de entender para estudiantes que están haciendo sus tareas.";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: input }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                const candidate = data.candidates?.[0];
+                const text = candidate?.content?.parts?.[0]?.text || "No se pudo obtener información en este momento.";
+
+                const formattedHtml = text
+                    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-[#F8FAFC]">$1</strong>')
+                    .replace(/\n\n/g, '</p><p>')
+                    .replace(/\n/g, '<br>');
+
+                resultTitle.textContent = input;
+                resultBody.innerHTML = `<p>${formattedHtml}</p>`;
+
+                const attributions = candidate?.groundingMetadata?.groundingAttributions || [];
+                sourcesList.innerHTML = '';
+                if (attributions.length > 0) {
+                    attributions.forEach(attr => {
+                        if (attr.web?.uri && attr.web?.title) {
+                            const link = document.createElement('a');
+                            link.href = attr.web.uri;
+                            link.target = '_blank';
+                            link.className = 'text-xs bg-[#0B0E14] text-[#00B4D8] hover:underline px-2.5 py-1 rounded-md border border-[#262E3D]';
+                            link.textContent = attr.web.title;
+                            sourcesList.appendChild(link);
+                        }
+                    });
+                    sourcesBox.classList.remove('hidden');
+                } else {
+                    sourcesBox.classList.add('hidden');
+                }
+
+                loading.classList.add('hidden');
+                resultCard.classList.remove('hidden');
+            } catch (err) {
+                loading.classList.add('hidden');
+                showToast('Error al conectar con el investigador. Intenta de nuevo.');
+            }
+        }
+
+        function copyHomework() {
+            const text = document.getElementById('homework-result-body').innerText;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('¡Tarea copiada al portapapeles!');
+        }
+
+        // ------------------------------------------
+        // 3. SECCIÓN DE 5 VIDEOS LIMPIOS
+        // ------------------------------------------
+        function extractYouTubeId(url) {
+            if (!url) return '';
+            if (url.includes('v=')) {
+                return url.split('v=')[1].split('&')[0];
+            } else if (url.includes('youtu.be/')) {
+                return url.split('youtu.be/')[1].split('?')[0];
+            } else if (url.includes('embed/')) {
+                return url.split('embed/')[1].split('?')[0];
+            }
+            return '';
+        }
+
+        function promoteToMain(embedUrl, title) {
+            const frame = document.getElementById('main-video-frame');
+            const placeholder = document.getElementById('placeholder-video-1');
+            placeholder.classList.add('hidden');
+            frame.classList.remove('hidden');
+            frame.src = embedUrl + '?rel=0&autoplay=1';
+            document.getElementById('main-video-title').textContent = title;
+            document.getElementById('tab-videos').scrollIntoView({ behavior: 'smooth' });
+            showToast('Reproduciendo en Sala Principal #1');
+        }
+
+        function loadCustomVideo() {
+            const url = document.getElementById('custom-yt-url').value.trim();
+            const videoId = extractYouTubeId(url);
+
+            if (videoId) {
+                promoteToMain(`https://www.youtube.com/embed/${videoId}`, 'Video Personalizado de YouTube');
+                document.getElementById('custom-yt-url').value = '';
+            } else {
+                showToast('Pega un enlace válido de YouTube');
+            }
+        }
+
+        function loadSlotVideo(slotNumber) {
+            const input = document.getElementById(`input-video-${slotNumber}`);
+            const videoId = extractYouTubeId(input.value.trim());
+            if (!videoId) {
+                showToast('Pega un enlace válido de YouTube');
+                return;
+            }
+            document.getElementById(`placeholder-video-${slotNumber}`).classList.add('hidden');
+            const frame = document.getElementById(`frame-video-${slotNumber}`);
+            frame.classList.remove('hidden');
+            frame.src = `https://www.youtube.com/embed/${videoId}?rel=0`;
+            input.value = '';
+            showToast(`Video cargado en la Sala #${slotNumber}`);
+        }
+
+        // ------------------------------------------
+        // 4. GESTOR Y REPRODUCTOR DE MÚSICA
+        // ------------------------------------------
+        let songs = [
+            { title: 'Melodía Espacial (Synth)', artist: 'vidtream Studio', type: 'synth', notes: ['C4', 'E4', 'G4', 'B4', 'C5', 'B4', 'G4', 'E4'] },
+            { title: 'Concentración Profunda', artist: 'Lofi Beats', type: 'synth', notes: ['A3', 'C4', 'E4', 'G4', 'F4', 'A4', 'C5', 'E4'] },
+            { title: 'Energía Nocturna', artist: 'Pop Electrónico', type: 'synth', notes: ['G4', 'B4', 'D5', 'G5', 'F#5', 'D5', 'B4', 'G4'] }
+        ];
+        let currentSongIndex = 0;
+        let isPlaying = false;
+        let synthLoop = null;
+        let selectedAudioFileUrl = null;
+
+        function handleAudioFileSelect(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                selectedAudioFileUrl = URL.createObjectURL(file);
+                document.getElementById('file-label-text').textContent = file.name.slice(0, 12) + '...';
+                if (!document.getElementById('music-title-input').value) {
+                    document.getElementById('music-title-input').value = file.name.replace(/\.[^/.]+$/, "");
+                }
+            }
+        }
+
+        function saveNewSong() {
+            const title = document.getElementById('music-title-input').value.trim();
+            const artist = document.getElementById('music-artist-input').value.trim() || 'Mi Colección';
+
+            if (!title) {
+                showToast('Escribe el nombre de la canción');
+                return;
+            }
+
+            if (selectedAudioFileUrl) {
+                songs.unshift({ title, artist, type: 'file', url: selectedAudioFileUrl });
+            } else {
+                const scale = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5'];
+                const randomNotes = Array.from({ length: 8 }, () => scale[Math.floor(Math.random() * scale.length)]);
+                songs.unshift({ title, artist, type: 'synth', notes: randomNotes });
+            }
+
+            document.getElementById('music-title-input').value = '';
+            document.getElementById('music-artist-input').value = '';
+            document.getElementById('file-label-text').textContent = 'Subir MP3';
+            selectedAudioFileUrl = null;
+
+            renderPlaylist();
+            playSong(0);
+            showToast('¡Canción guardada en tu lista!');
+        }
+
+        function renderPlaylist() {
+            const container = document.getElementById('playlist-container');
+            document.getElementById('song-count').textContent = `${songs.length} canciones`;
+            container.innerHTML = '';
+
+            songs.forEach((song, index) => {
+                const active = index === currentSongIndex && isPlaying;
+                const row = document.createElement('div');
+                row.className = `px-6 py-4 flex items-center justify-between hover:bg-[#1E2532] transition cursor-pointer ${index === currentSongIndex ? 'bg-[#00B4D8]/10' : ''}`;
+                row.onclick = () => playSong(index);
+                row.innerHTML = `
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <div class="w-10 h-10 rounded-xl ${active ? 'vidtream-gradient-bg text-white shadow-md' : 'bg-[#0B0E14] border border-[#262E3D] text-[#94A3B8]'} flex items-center justify-center shrink-0">
+                            <i class="ph-fill ${active ? 'ph-speaker-high' : 'ph-music-note'}"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <p class="font-bold text-sm text-[#F8FAFC] truncate">${song.title}</p>
+                            <p class="text-xs text-[#94A3B8] truncate">${song.artist}</p>
+                        </div>
+                    </div>
+                    <button onclick="event.stopPropagation(); deleteSong(${index})" class="text-[#64748B] hover:text-rose-400 p-2 transition">
+                        <i class="ph ph-trash text-lg"></i>
+                    </button>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function deleteSong(index) {
+            if (songs.length <= 1) {
+                showToast('Debes tener al menos una canción');
+                return;
+            }
+            songs.splice(index, 1);
+            if (currentSongIndex >= songs.length) currentSongIndex = 0;
+            renderPlaylist();
+            showToast('Canción eliminada');
+        }
+
+        async function playSong(index) {
+            currentSongIndex = index;
+            const song = songs[index];
+            const audioEl = document.getElementById('html-audio-player');
+
+            audioEl.pause();
+            if (synthLoop) {
+                synthLoop.stop();
+                Tone.Transport.stop();
+            }
+
+            document.getElementById('active-song-title').textContent = song.title;
+            document.getElementById('active-song-artist').textContent = song.artist;
+            document.getElementById('sidebar-song-title').textContent = song.title;
+            document.getElementById('sidebar-song-artist').textContent = song.artist;
+
+            if (song.type === 'file') {
+                audioEl.src = song.url;
+                audioEl.play();
+            } else {
+                await Tone.start();
+                const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+                let step = 0;
+                synthLoop = new Tone.Loop(time => {
+                    const note = song.notes[step % song.notes.length];
+                    synth.triggerAttackRelease(note, "8n", time);
+                    step++;
+                }, "4n").start(0);
+                Tone.Transport.start();
+            }
+
+            isPlaying = true;
+            updatePlayUI();
+            renderPlaylist();
+        }
+
+        function togglePlayMusic() {
+            if (isPlaying) {
+                document.getElementById('html-audio-player').pause();
+                if (synthLoop) Tone.Transport.pause();
+                isPlaying = false;
+                updatePlayUI();
+                renderPlaylist();
+            } else {
+                playSong(currentSongIndex);
+            }
+        }
+
+        function nextSong() {
+            const next = (currentSongIndex + 1) % songs.length;
+            playSong(next);
+        }
+
+        function prevSong() {
+            const prev = (currentSongIndex - 1 + songs.length) % songs.length;
+            playSong(prev);
+        }
+
+        function updatePlayUI() {
+            const icon = document.getElementById('play-pause-icon');
+            const disc = document.getElementById('player-disc');
+            const bars = document.querySelectorAll('#audio-visualizer span');
+            if (isPlaying) {
+                icon.className = 'ph-fill ph-pause text-2xl text-white';
+                disc.classList.add('animate-pulse');
+                bars.forEach(b => b.classList.add('eq-bar'));
+            } else {
+                icon.className = 'ph-fill ph-play text-2xl text-white';
+                disc.classList.remove('animate-pulse');
+                bars.forEach(b => b.classList.remove('eq-bar'));
+            }
+        }
+
+        // ------------------------------------------
+        // 5. CHAT EN MODO OSCURO
+        // ------------------------------------------
+        let contacts = [
+            {
+                id: 0,
+                name: 'Tutor de Estudios IA',
+                avatar: '🤖',
+                status: 'En línea • Responde al instante',
+                isAI: true,
+                messages: [
+                    { sender: 'them', text: '¡Hola! Soy tu compañero de estudio en vidtream. ¿En qué tarea trabajamos hoy? 📚', time: '09:00' }
+                ]
+            },
+            {
+                id: 1,
+                name: 'Grupo del Salón 🎓',
+                avatar: '🏫',
+                status: 'Ana, Carlos, Sofía, Tú',
+                isAI: false,
+                messages: [
+                    { sender: 'them', text: '¿Alguien ya encontró la tarea de historia?', time: '08:45' },
+                    { sender: 'me', text: '¡Sí! La estoy buscando aquí mismo en vidtream 😎', time: '08:47' }
+                ]
+            },
+            {
+                id: 2,
+                name: 'Sofía (Mejor Amiga)',
+                avatar: '🦋',
+                status: 'En línea',
+                isAI: false,
+                messages: [
+                    { sender: 'them', text: '¡Mándame los emojis nuevos que creaste! ✨', time: 'Ayer' }
+                ]
+            }
+        ];
+        let activeContactId = 0;
+
+        function renderContacts() {
+            const list = document.getElementById('contacts-list');
+            list.innerHTML = '';
+            contacts.forEach((c, idx) => {
+                const lastMsg = c.messages[c.messages.length - 1]?.text || '';
+                const div = document.createElement('div');
+                div.className = `p-3.5 flex items-center gap-3 cursor-pointer hover:bg-[#1E2532] transition ${idx === activeContactId ? 'bg-[#00B4D8]/10 border-l-2 border-[#00B4D8]' : ''}`;
+                div.onclick = () => selectContact(idx);
+                div.innerHTML = `
+                    <div class="w-12 h-12 rounded-full bg-[#0B0E14] border border-[#262E3D] flex items-center justify-center text-2xl shrink-0">${c.avatar}</div>
+                    <div class="flex-1 overflow-hidden">
+                        <div class="flex justify-between items-center">
+                            <h4 class="font-bold text-sm text-[#F8FAFC] truncate">${c.name}</h4>
+                            <span class="text-[10px] text-[#64748B]">${c.messages[c.messages.length - 1]?.time || ''}</span>
+                        </div>
+                        <p class="text-xs text-[#94A3B8] truncate mt-0.5">${lastMsg.startsWith('<svg') ? '🎨 Emoji personalizado' : lastMsg}</p>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function selectContact(idx) {
+            activeContactId = idx;
+            const contact = contacts[idx];
+            document.getElementById('active-chat-name').textContent = contact.name;
+            document.getElementById('active-chat-avatar').textContent = contact.avatar;
+            document.getElementById('active-chat-status').textContent = contact.status;
+
+            if (window.innerWidth < 768) {
+                document.getElementById('chat-sidebar').classList.add('hidden');
+                document.getElementById('chat-window').classList.remove('hidden');
+                document.getElementById('chat-window').classList.add('flex');
+            }
+
+            renderContacts();
+            renderMessages();
+        }
+
+        function backToContacts() {
+            document.getElementById('chat-sidebar').classList.remove('hidden');
+            document.getElementById('chat-window').classList.add('hidden');
+            document.getElementById('chat-window').classList.remove('flex');
+        }
+
+        function renderMessages() {
+            const box = document.getElementById('chat-messages');
+            const contact = contacts[activeContactId];
+            box.innerHTML = '';
+
+            contact.messages.forEach(m => {
+                const isMe = m.sender === 'me';
+                const row = document.createElement('div');
+                row.className = `flex ${isMe ? 'justify-end' : 'justify-start'}`;
+                
+                const isSvg = m.text.trim().startsWith('<svg');
+                row.innerHTML = `
+                    <div class="max-w-[78%] px-4 py-2.5 rounded-2xl shadow-md ${isMe ? 'vidtream-gradient-bg text-white rounded-br-none' : 'bg-[#151A23] border border-[#262E3D] text-[#F8FAFC] rounded-bl-none'}">
+                        <div class="text-sm">${isSvg ? m.text : escapeHtml(m.text)}</div>
+                        <div class="text-[10px] mt-1 text-right ${isMe ? 'text-white/80' : 'text-[#64748B]'} flex items-center justify-end gap-1">
+                            <span>${m.time}</span>
+                            ${isMe ? '<i class="ph-bold ph-checks"></i>' : ''}
+                        </div>
+                    </div>
+                `;
+                box.appendChild(row);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function sendChatMessage(customContent = null) {
+            const input = document.getElementById('chat-message-input');
+            const text = customContent || input.value.trim();
+            if (!text) return;
+
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+            const contact = contacts[activeContactId];
+            contact.messages.push({ sender: 'me', text, time: timeStr });
+            
+            if (!customContent) input.value = '';
+            renderMessages();
+            renderContacts();
+
+            if (contact.isAI && !text.startsWith('<svg')) {
+                document.getElementById('active-chat-status').textContent = 'escribiendo...';
+                try {
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                    const res = await fetchWithRetry(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: `Responde breve y amigable como un chat a: ${text}` }] }]
+                        })
+                    });
+                    const data = await res.json();
+                    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || '¡Entendido! 👍';
+                    contact.messages.push({ sender: 'them', text: reply, time: timeStr });
+                } catch (e) {
+                    contact.messages.push({ sender: 'them', text: '¡Genial! Sigue así con tus tareas 💪', time: timeStr });
+                }
+                document.getElementById('active-chat-status').textContent = contact.status;
+                renderMessages();
+                renderContacts();
+            } else {
+                setTimeout(() => {
+                    const replies = ['¡Qué genial está eso! 😍', '¡Jajaja me encanta!', '¡Súper! Nos vemos luego 👍', '¡Buenísimo ese emoji! 🔥'];
+                    const randomReply = replies[Math.floor(Math.random() * replies.length)];
+                    contact.messages.push({ sender: 'them', text: randomReply, time: timeStr });
+                    renderMessages();
+                    renderContacts();
+                }, 1100);
+            }
+        }
+
+        function openNewChatModal() {
+            const names = ['Profesor de Ciencias 🧪', 'Equipo de Proyecto 🚀', 'Carlos (Amigo) 🎮'];
+            const randomName = names[Math.floor(Math.random() * names.length)];
+            contacts.push({
+                id: contacts.length,
+                name: randomName,
+                avatar: '✨',
+                status: 'En línea',
+                isAI: false,
+                messages: [{ sender: 'them', text: '¡Hola! Nuevo chat iniciado en vidtream 👋', time: 'Ahora' }]
+            });
+            renderContacts();
+            selectContact(contacts.length - 1);
+            showToast(`Chat creado con ${randomName}`);
+        }
+
+        // ------------------------------------------
+        // 6. CREADOR DE EMOJIS PERSONALIZADOS
+        // ------------------------------------------
+        let savedEmojis = [];
+
+        function setEmojiColor(fill, stroke) {
+            const face = document.getElementById('emoji-face');
+            face.setAttribute('fill', fill);
+            face.setAttribute('stroke', stroke);
+        }
+
+        function setEmojiEyes(type) {
+            const eyes = document.getElementById('emoji-eyes');
+            const templates = {
+                normal: `<circle cx="50" cy="58" r="7" fill="#1E293B"/><circle cx="90" cy="58" r="7" fill="#1E293B"/>`,
+                happy: `<path d="M 40 60 Q 50 48 60 60" stroke="#1E293B" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M 80 60 Q 90 48 100 60" stroke="#1E293B" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+                hearts: `<text x="38" y="66" font-size="22">❤️</text><text x="78" y="66" font-size="22">❤️</text>`,
+                cool: `<rect x="33" y="47" width="32" height="20" rx="5" fill="#0F172A"/><rect x="75" y="47" width="32" height="20" rx="5" fill="#0F172A"/><line x1="65" y1="54" x2="75" y2="54" stroke="#0F172A" stroke-width="4"/>`,
+                wink: `<circle cx="50" cy="58" r="7" fill="#1E293B"/><path d="M 80 58 Q 90 50 100 58" stroke="#1E293B" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+                stars: `<text x="37" y="66" font-size="22">⭐</text><text x="77" y="66" font-size="22">⭐</text>`
+            };
+            eyes.innerHTML = templates[type];
+        }
+
+        function setEmojiMouth(type) {
+            const mouth = document.getElementById('emoji-mouth');
+            const templates = {
+                smile: `<path d="M 48 84 Q 70 105 92 84" stroke="#1E293B" stroke-width="6" stroke-linecap="round" fill="none"/>`,
+                laugh: `<path d="M 45 80 Q 70 112 95 80 Z" fill="#1E293B"/>`,
+                wow: `<ellipse cx="70" cy="90" rx="11" ry="15" fill="#1E293B"/>`,
+                tongue: `<path d="M 48 84 Q 70 102 92 84" stroke="#1E293B" stroke-width="6" fill="none"/><path d="M 62 93 L 62 106 A 8 8 0 0 0 78 106 L 78 93 Z" fill="#F43F5E"/>`,
+                cat: `<path d="M 52 86 Q 61 95 70 86 Q 79 95 88 86" stroke="#1E293B" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+                serious: `<line x1="50" y1="88" x2="90" y2="88" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>`
+            };
+            mouth.innerHTML = templates[type];
+        }
+
+        function setEmojiAccessory(type) {
+            const acc = document.getElementById('emoji-accessory');
+            const templates = {
+                none: ``,
+                crown: `<polygon points="45,22 55,6 70,18 85,6 95,22" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>`,
+                halo: `<ellipse cx="70" cy="14" rx="28" ry="6" fill="none" stroke="#38BDF8" stroke-width="4"/>`
+            };
+            acc.innerHTML = templates[type];
+        }
+
+        function randomizeEmoji() {
+            const colors = [['#FACC15', '#EAB308'], ['#38BDF8', '#0284C7'], ['#F472B6', '#DB2777'], ['#4ADE80', '#16A34A'], ['#A78BFA', '#7C3AED']];
+            const eyesList = ['normal', 'happy', 'hearts', 'cool', 'wink', 'stars'];
+            const mouthsList = ['smile', 'laugh', 'wow', 'tongue', 'cat'];
+            const accList = ['none', 'crown', 'halo'];
+
+            const c = colors[Math.floor(Math.random() * colors.length)];
+            setEmojiColor(c[0], c[1]);
+            setEmojiEyes(eyesList[Math.floor(Math.random() * eyesList.length)]);
+            setEmojiMouth(mouthsList[Math.floor(Math.random() * mouthsList.length)]);
+            setEmojiAccessory(accList[Math.floor(Math.random() * accList.length)]);
+        }
+
+        function saveCustomEmoji() {
+            const svgEl = document.getElementById('custom-emoji-svg').cloneNode(true);
+            svgEl.setAttribute('width', '64');
+            svgEl.setAttribute('height', '64');
+            const svgString = svgEl.outerHTML;
+
+            savedEmojis.unshift(svgString);
+            renderSavedEmojis();
+            showToast('¡Emoji guardado! Ya puedes enviarlo en el chat');
+        }
+
+        function renderSavedEmojis() {
+            const gallery = document.getElementById('saved-emojis-gallery');
+            const chatBar = document.getElementById('quick-emojis-container');
+            
+            if (savedEmojis.length === 0) {
+                const defaultSvg = document.getElementById('custom-emoji-svg').cloneNode(true);
+                defaultSvg.setAttribute('width', '64');
+                defaultSvg.setAttribute('height', '64');
+                savedEmojis.push(defaultSvg.outerHTML);
+            }
+
+            gallery.innerHTML = '';
+            chatBar.innerHTML = '';
+
+            savedEmojis.forEach(svgStr => {
+                const btn = document.createElement('button');
+                btn.className = 'p-2.5 bg-[#0B0E14] hover:border-[#00B4D8] rounded-2xl border border-[#262E3D] transition hover:scale-105';
+                btn.innerHTML = svgStr;
+                btn.onclick = () => {
+                    switchTab('chat');
+                    sendChatMessage(svgStr);
+                };
+                gallery.appendChild(btn);
+
+                const miniBtn = document.createElement('button');
+                miniBtn.className = 'w-9 h-9 flex items-center justify-center hover:bg-[#0B0E14] rounded-lg transition shrink-0';
+                miniBtn.innerHTML = svgStr.replace('width="64" height="64"', 'width="30" height="30"');
+                miniBtn.onclick = () => sendChatMessage(svgStr);
+                chatBar.appendChild(miniBtn);
+            });
+        }
+
+        // Utilidades
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return response;
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                }
+                await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
+            }
+            throw new Error('Request failed');
+        }
+    </script>
+</body>
+</html>
